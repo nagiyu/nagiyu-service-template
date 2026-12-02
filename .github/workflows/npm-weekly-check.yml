@@ -1,8 +1,8 @@
 name: npm-weekly-check
 
-# 依存の古さと脆弱性を週に 1 回調べて、Issue にまとめる。
+# 依存の古さと脆弱性を週に 1 回調べて、報告することがあれば Issue にまとめる。
 # schedule は既定のブランチ (develop) の内容で動く。
-# 調べるのはルートの package.json の依存だけで、別の npm プロジェクトの infra/ は含まない
+# package-lock.json のあるディレクトリ (ルートと infra/ など) を、それぞれ調べる
 on:
   schedule:
     # 毎週土曜日 3:17 JST (金曜日 18:17 UTC)
@@ -14,7 +14,30 @@ permissions:
   issues: write
 
 jobs:
-  npm-weekly-check:
-    # テンプレートのリポジトリ (nagiyu-service-template) には、ルートの package.json が無いので走らせない
-    if: github.repository != 'nagiyu/nagiyu-service-template'
-    uses: nagiyu/nagiyu-workflows/.github/workflows/npm-weekly-check.yml@v0.4.0
+  check:
+    runs-on: ubuntu-latest
+    # 依存を入れて調べる job には、Issue への書き込みの権限を渡さない
+    permissions:
+      contents: read
+      issues: read
+    outputs:
+      title: ${{ steps.check.outputs.title }}
+      body: ${{ steps.check.outputs.body }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - id: check
+        uses: nagiyu/nagiyu-workflows/.github/actions/npm-weekly-check@v0.7.0
+
+  issue:
+    runs-on: ubuntu-latest
+    needs: check
+    if: ${{ needs.check.outputs.title != '' }}
+    permissions:
+      issues: write
+    steps:
+      - uses: nagiyu/nagiyu-workflows/.github/actions/npm-weekly-check-issue@v0.7.0
+        with:
+          title: ${{ needs.check.outputs.title }}
+          body: ${{ needs.check.outputs.body }}
