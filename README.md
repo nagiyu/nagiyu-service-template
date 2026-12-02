@@ -90,6 +90,7 @@ PR では `.github/workflows/check.yml` が検査を流す。
 
 - 版は、ルートの `package.json` の `version` で持つ。`release/vX.Y.Z` の `X.Y.Z` はこの版にそろえる
 - develop と `integration/**` に入ると dev へ、master に入ると prod へ、`.github/workflows/deploy.yml` がデプロイする
+- テンプレートの nagiyu-service-template 自体は、版を持たず、`develop` だけを持つ。上の 2 つと「作ったら、`develop` から `master` を切る」は、テンプレートから作ったリポジトリでのこと
 
 ## ライセンス
 
