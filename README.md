@@ -24,7 +24,7 @@
 
 ### サービスごとに違う値を書き換える
 
-書き換えるのは次の 3 か所だけで、ほかはここから組み立てる。テンプレートに書いてある値は、nagiyu-service-template 自身のもの。
+テンプレートが持つものの中で、書き換えるのは次の 3 か所だけで、ほかはここから組み立てる。テンプレートに書いてある値は、nagiyu-service-template 自身のもの。
 
 | 場所 | 値 |
 |---|---|
@@ -34,24 +34,27 @@
 
 ### アプリを置く
 
-アプリの置き方 (ルートに 1 つ置くか、npm workspaces で core・web・batch を並べるか) は、まだテンプレートに無い。サービスの側で決めて、次を足す。
+アプリの置き方 (ルートに 1 つ置くか、npm workspaces で core・web・batch などを並べるか) と、アプリのスタックは、テンプレートに無い。形は、先に外へ出した同じ形のサービス (アプリ 1 つなら nagiyu-tools、core・web・batch なら nagiyu-niconico-mylist-assistant) にそろえ、次を足す。
 
-- ルートの `package.json`。版はここの `version` で持つ (`deploy.yml` と `check.yml` が読む)
-- ルートの `Dockerfile`。web を Lambda Web Adapter で動かすイメージ
-- `check.yml` に、アプリの検査 (lint・整形・テスト・ビルド・E2E)
+- アプリと、その `Dockerfile`
+- `infra/` に、アプリのスタック (ECR・Lambda・CloudFront など)。`infra/bin/app.ts` に並べる
+- `infra/lib/github-actions-stack.ts` のロールに、デプロイが使う権限 (イメージの push など)
+- `check.yml` に、アプリの検査 (lint・整形・テスト・ビルド・Docker のビルド・E2E)
+- `deploy.yml` に、ロールのデプロイの後の段取り (イメージのビルドと push、アプリのスタックのデプロイ、デプロイ後の確認)
+- 版をどの `package.json` で持つかを決め、「ブランチとリリース」に書く
 
 ### AWS と Environment
 
 ロールができるまで CI は AWS に入れないので、ロールのスタックは、最初の 1 回だけ人が画面から作る。
 
-1. `infra/` で、ロールのスタックのテンプレートを合成する: `IMAGE_TAG=synth npx cdk synth --context env=dev <接頭辞>GitHubActionsDev`
+1. `infra/` で、ロールのスタックのテンプレートを合成する: `npx cdk synth --context env=dev <接頭辞>GitHubActionsDev`
 2. dev のアカウントの us-east-1 で、CloudFormation の画面からスタックを作る
     - スタック名は、合成したスタックの名前にそろえる
     - パラメータ `BootstrapVersion` は既定のまま
     - 「機能」で、IAM のカスタム名の承認 (`CAPABILITY_NAMED_IAM`) にチェックを入れる
     - ロール `nagiyu-<サービス名>-github-actions-dev` と `-pr` ができる
 3. Settings → Environments に `dev` を作り、変数 `AWS_ROLE_ARN` に dev のロールの ARN を置く
-4. Settings → Secrets and variables → Actions → Variables (リポジトリの変数) に、`AWS_PR_ROLE_ARN` として pr のロールの ARN を置く。PR の Docker のビルドが使う。PR のジョブは Environment を使わないので、Environment ではなくリポジトリの変数にする
+4. Settings → Secrets and variables → Actions → Variables (リポジトリの変数) に、`AWS_PR_ROLE_ARN` として pr のロールの ARN を置く。PR の Docker のビルドが、public ECR へのログインに使う。PR のジョブは Environment を使わないので、Environment ではなくリポジトリの変数にする
 5. prod も、prod のアカウントで 1〜3 を同じように行う (`env=prod`、Environment `prod`)。pr のロールは dev のアカウントにだけできる
 6. Actions から `deploy` を手で起動し、`mode: diff` で、変数とロールが正しいことを確かめる
 
@@ -66,7 +69,7 @@
 
 | 場所 | 中身 |
 |---|---|
-| `infra/` | AWS CDK のアプリ。ルートとは別の npm プロジェクト。ECR・Lambda・CloudFront と、GitHub Actions 用のロールのスタックを持つ |
+| `infra/` | AWS CDK のアプリ。ルートとは別の npm プロジェクト。GitHub Actions 用のロールのスタックを持つ |
 | `docs/` | 要件と仕様。置き方は、nagiyu-platform の `docs/services/<service>/` と同じ |
 
 ## 開発
@@ -79,7 +82,7 @@ npm ci
 npm run lint
 npm run format:check
 npm run build
-IMAGE_TAG=synth npm run synth -- --context env=dev --quiet
+npm run synth -- --context env=dev --quiet
 ```
 
 PR では `.github/workflows/check.yml` が検査を流す。
@@ -88,7 +91,8 @@ PR では `.github/workflows/check.yml` が検査を流す。
 
 進め方は nagiyu-platform の [ブランチの規約](https://github.com/nagiyu/nagiyu-platform/blob/develop/docs/platform/rules/branching.md) のとおり。このリポジトリで違う点だけを書く。
 
-- 版は、ルートの `package.json` の `version` で持つ。`release/vX.Y.Z` の `X.Y.Z` はこの版にそろえる
+<!-- 版を持つ package.json を書く -->
+- 版は、`package.json` の `version` で持つ。`release/vX.Y.Z` の `X.Y.Z` はこの版にそろえる
 - develop と `integration/**` に入ると dev へ、master に入ると prod へ、`.github/workflows/deploy.yml` がデプロイする
 - テンプレートの nagiyu-service-template 自体は、版を持たず、`develop` だけを持つ。上の 2 つと「作ったら、`develop` から `master` を切る」は、テンプレートから作ったリポジトリでのこと
 
