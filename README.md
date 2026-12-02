@@ -1,8 +1,8 @@
-<!-- nagiyu-template から作ったリポジトリの README の雛形。リポジトリ名と説明を書き換えて使う -->
+<!-- nagiyu-service-template から作ったサービスのリポジトリの README の雛形。サービス名と説明を書き換えて使う -->
 
-# リポジトリ名
+# サービス名
 
-<!-- このリポジトリが何かを書く -->
+<!-- このサービスが何かを 1〜2 文で書く。目的と要件は docs/ にある -->
 
 運用ルール・skill・agent・docs の正本は [nagiyu-platform](https://github.com/nagiyu/nagiyu-platform) にある。
 
@@ -22,18 +22,74 @@
   - Pull Requests → Automatically delete head branches を ON にする
 - Settings → Rules → Rulesets で、ブランチの保護を設定する
 
+### サービスごとに違う値を書き換える
+
+書き換えるのは次の 3 か所だけで、ほかはここから組み立てる。テンプレートに書いてある値は、nagiyu-service-template 自身のもの。
+
+| 場所 | 値 |
+|---|---|
+| `infra/lib/service.ts` | サービス名、スタック名の接頭辞、リポジトリ、リポジトリの ID (`gh api repos/{owner}/{repo} --jq .id`) |
+| `.github/workflows/deploy.yml` の `env.STACK_PREFIX` | `infra/lib/service.ts` の `stackPrefix` と同じ値 |
+| `infra/package.json` と `infra/package-lock.json` の `name` | `@nagiyu/infra-<サービス名>` |
+
+### アプリを置く
+
+アプリの置き方 (ルートに 1 つ置くか、npm workspaces で core・web・batch を並べるか) は、まだテンプレートに無い。サービスの側で決めて、次を足す。
+
+- ルートの `package.json`。版はここの `version` で持つ (`deploy.yml` と `check.yml` が読む)
+- ルートの `Dockerfile`。web を Lambda Web Adapter で動かすイメージ
+- `check.yml` に、アプリの検査 (lint・整形・テスト・ビルド・E2E)
+
+### AWS と Environment
+
+ロールができるまで CI は AWS に入れないので、ロールのスタックは、最初の 1 回だけ人が画面から作る。
+
+1. `infra/` で、ロールのスタックのテンプレートを合成する: `IMAGE_TAG=synth npx cdk synth --context env=dev <接頭辞>GitHubActionsDev`
+2. dev のアカウントの us-east-1 で、CloudFormation の画面からスタックを作る
+    - スタック名は、合成したスタックの名前にそろえる
+    - パラメータ `BootstrapVersion` は既定のまま
+    - 「機能」で、IAM のカスタム名の承認 (`CAPABILITY_NAMED_IAM`) にチェックを入れる
+    - ロール `nagiyu-<サービス名>-github-actions-dev` と `-pr` ができる
+3. Settings → Environments に `dev` を作り、変数 `AWS_ROLE_ARN` に dev のロールの ARN を置く
+4. Settings → Secrets and variables → Actions → Variables (リポジトリの変数) に、`AWS_PR_ROLE_ARN` として pr のロールの ARN を置く。PR の Docker のビルドが使う。PR のジョブは Environment を使わないので、Environment ではなくリポジトリの変数にする
+5. prod も、prod のアカウントで 1〜3 を同じように行う (`env=prod`、Environment `prod`)。pr のロールは dev のアカウントにだけできる
+6. Actions から `deploy` を手で起動し、`mode: diff` で、変数とロールが正しいことを確かめる
+
 ### ファイル
 
-- `README.md` の、リポジトリ名と説明を書き換える
-- `CLAUDE.md` の「このリポジトリ固有のこと」を埋める
+- この README の、サービス名と説明を書き換える
+- `CLAUDE.md` の「このリポジトリ固有のこと」の、テンプレートについての行を書き換える
+- `docs/requirements/purpose.md` を書く。ほかの文書の雛形は、nagiyu-platform の `docs/services/_template/` にある
 - `CODEOWNERS` を見直す
-- 必要に応じて、`.github/pull_request_template.md` にそのリポジトリ向けの項目を足す
+
+## 構成
+
+| 場所 | 中身 |
+|---|---|
+| `infra/` | AWS CDK のアプリ。ルートとは別の npm プロジェクト。ECR・Lambda・CloudFront と、GitHub Actions 用のロールのスタックを持つ |
+| `docs/` | 要件と仕様。置き方は、nagiyu-platform の `docs/services/<service>/` と同じ |
+
+## 開発
+
+`infra/` は `infra/` の中で `npm ci` してから、各 script を使う。
+
+```sh
+cd infra
+npm ci
+npm run lint
+npm run format:check
+npm run build
+IMAGE_TAG=synth npm run synth -- --context env=dev --quiet
+```
+
+PR では `.github/workflows/check.yml` が検査を流す。
 
 ## ブランチとリリース
 
-- 既定のブランチは `develop`。作業ブランチから `develop` へ PR で入れる
-- リリースがあるリポジトリは、`develop` から `release/vX.Y.Z` を切って版を上げ、`master` へ PR を出す。`master` に入ったら、版が変わったものをリリースする
-- 考え方は nagiyu-platform の [ブランチの規約](https://github.com/nagiyu/nagiyu-platform/blob/develop/docs/platform/rules/branching.md) と同じ
+進め方は nagiyu-platform の [ブランチの規約](https://github.com/nagiyu/nagiyu-platform/blob/develop/docs/platform/rules/branching.md) のとおり。このリポジトリで違う点だけを書く。
+
+- 版は、ルートの `package.json` の `version` で持つ。`release/vX.Y.Z` の `X.Y.Z` はこの版にそろえる
+- develop と `integration/**` に入ると dev へ、master に入ると prod へ、`.github/workflows/deploy.yml` がデプロイする
 
 ## ライセンス
 
