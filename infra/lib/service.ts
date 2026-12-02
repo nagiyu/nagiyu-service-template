@@ -4,13 +4,13 @@
  * 書いてある値は、テンプレートのリポジトリ (nagiyu-service-template) 自身のもの。
  * 書き換え忘れても、ロールの信頼がテンプレートのリポジトリを指すので、デプロイは入れずに落ちる。
  *
- * スタック名・ECR のリポジトリ名・ロールの名前と信頼の条件は、すべてここから組み立てる。
+ * ロールのスタックの名前、ロールの名前と信頼の条件は、ここから組み立てる。
  * `.github/workflows/deploy.yml` の `STACK_PREFIX` は、`stackPrefix` と同じ値にそろえる
  */
 export const service = {
-  /** サービス名。`nagiyu-{serviceName}-ecr-dev` などの資材の名前に入る */
+  /** サービス名。ロールの名前 `nagiyu-{serviceName}-github-actions-{env}` などに入る */
   serviceName: 'service-template',
-  /** スタック名の接頭辞。`{stackPrefix}Ecr{Dev|Prod}` などになる */
+  /** スタック名の接頭辞。`{stackPrefix}GitHubActions{Dev|Prod}` などになる */
   stackPrefix: 'NagiyuServiceTemplate',
   /** GitHub のリポジトリ */
   repository: 'nagiyu/nagiyu-service-template',
