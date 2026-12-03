@@ -66,7 +66,7 @@ jobs:
     runs-on: ubuntu-latest
     # 後続のジョブはすべてこのジョブを待つので、ここで止めれば全部が止まる
     if: github.repository != 'nagiyu/nagiyu-service-template'
-    # ロール nagiyu-{serviceName}-github-actions-{env} は、同じ名前の Environment のジョブだけが引き受けられる。
+    # ロール {リポジトリ名}-github-actions-{env} は、同じ名前の Environment のジョブだけが引き受けられる。
     # jobs.<id>.environment では env を読めないため、ここは同じ式を書き、後続のジョブはこのジョブの出力を使う
     environment: ${{ (github.event_name == 'workflow_dispatch' && inputs.environment || (github.ref == 'refs/heads/master' && 'prod' || 'dev')) }}
 
