@@ -14,14 +14,11 @@ on:
       - develop
       - integration/**
       - master
-    # デプロイする資材に関わらないものだけを外す
+    # デプロイする資材に関わらないものだけを外す。
+    # アプリのテストとその設定は、アプリの置き方で場所が変わるので、サービスの側で足す
     paths-ignore:
       - 'docs/**'
       - '**/*.md'
-      - 'tests/**'
-      - 'playwright.config.ts'
-      - 'jest.config.ts'
-      - 'jest.setup.ts'
       - '.github/workflows/check.yml'
       - '.github/workflows/docs-sources.yml'
       - '.github/workflows/npm-weekly-check.yml'
