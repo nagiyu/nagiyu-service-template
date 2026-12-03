@@ -8,11 +8,11 @@
  * `.github/workflows/deploy.yml` の `STACK_PREFIX` は、`stackPrefix` と同じ値にそろえる
  */
 export const service = {
-  /** サービス名。ロールの名前 `nagiyu-{serviceName}-github-actions-{env}` などに入る */
+  /** サービス名。タグ `Service` の値 `{serviceName}-github-actions` などに入る */
   serviceName: 'service-template',
   /** スタック名の接頭辞。`{stackPrefix}GitHubActions{Dev|Prod}` などになる */
   stackPrefix: 'NagiyuServiceTemplate',
-  /** GitHub のリポジトリ */
+  /** GitHub のリポジトリ。ロールの名前は、リポジトリ名から `{リポジトリ名}-github-actions-{env}` になる */
   repository: 'nagiyu/nagiyu-service-template',
   // GitHub が出す OIDC トークンの sub に、オーナーとリポジトリの ID が入るため
   /** GitHub のオーナー (nagiyu) の ID */
