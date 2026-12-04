@@ -1,11 +1,11 @@
 name: check
 
-# develop と master に入る前に、infra/ を確かめる。
+# integration/**・develop・master に入る前に、infra/ を確かめる。
 # infra/ は別の npm プロジェクトなので、ジョブを分けて、lint・整形・ビルドと CDK のテンプレートが合成できるかを確かめる。
 # アプリの検査 (lint・整形・テスト・ビルド・Docker のビルド・E2E) は、アプリの置き方に依るので、サービスの側で足す
 on:
   pull_request:
-    branches: [develop, master]
+    branches: ['integration/**', develop, master]
 
 permissions:
   contents: read

@@ -39,7 +39,7 @@
 - アプリと、その `Dockerfile`
 - `infra/` に、アプリのスタック (ECR・Lambda・CloudFront など)。`infra/bin/app.ts` に並べる
 - `infra/lib/github-actions-stack.ts` のロールに、デプロイが使う権限 (イメージの push など)
-- `check.yml` に、アプリの検査 (lint・整形・テスト・ビルド・Docker のビルド・E2E)
+- `check.yml` に、アプリの検査 (lint・整形・テスト・ビルド・Docker のビルド・E2E)。`integration/**` 向けと `develop` 向けで流すものを、nagiyu-platform の [サービスの PR 検証](https://github.com/nagiyu/nagiyu-platform/blob/develop/docs/platform/specs/ci/service-verify.md) の「Fast と Full の出し分け」のとおりに、`github.base_ref` を見て出し分ける
 - `deploy.yml` に、ロールのデプロイの後の段取り (イメージのビルドと push、アプリのスタックのデプロイ、デプロイ後の確認)
 - 版をどの `package.json` で持つかを決め、「ブランチとリリース」に書く
 
