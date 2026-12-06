@@ -8,6 +8,7 @@
 ## このリポジトリ固有のこと
 
 - サービスのリポジトリのテンプレート。中身は、サービスに共通の部分 (作った直後の手順・ワークフローの骨格・GitHub Actions 用のロール) だけで、アプリとアプリのスタックは持たない。テンプレートのリポジトリには、デプロイ先が無いので、`deploy.yml` は、リポジトリ名の条件で止めている
-- サービスごとに違う値は、`infra/lib/service.ts`・`deploy.yml` の `STACK_PREFIX`・`infra/package.json` の `name` の 3 か所に集めている
+- サービスごとに違う値は、`infra/lib/service.ts`・`deploy.yml` の `STACK_PREFIX`・`infra/package.json` と `capture/package.json` の `name` の 4 か所に集めている
 - `docs/` の文書は frontmatter の `sources` と `sources_hash` で出典を持ち、PR で `.github/workflows/docs-sources.yml` が検査する。`sources` のコードを変えて落ちたら、文書の本文が今のコードと合っているかを見直してから、コメントに出るハッシュを `sources_hash` に書く
 - `infra/` は CDK のアプリで、ルートとは別の npm プロジェクト。`npm ci` と各 script は `infra/` で行う
+- `capture/` (画面の撮影の仕組み) も、ルートとは別の npm プロジェクト。`npm ci` と各 script は `capture/` で行う。テンプレートが持つのは、サービスに依らない部分だけで、撮影の定義 (`capture/src/service.ts`) は撮る画面を持たない

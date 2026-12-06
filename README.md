@@ -24,13 +24,24 @@
 
 ### サービスごとに違う値を書き換える
 
-テンプレートが持つものの中で、書き換えるのは次の 3 か所だけで、ほかはここから組み立てる。テンプレートに書いてある値は、nagiyu-service-template 自身のもの。
+テンプレートが持つものの中で、書き換えるのは次の 4 か所だけで、ほかはここから組み立てる。テンプレートに書いてある値は、nagiyu-service-template 自身のもの。
 
 | 場所 | 値 |
 |---|---|
 | `infra/lib/service.ts` | サービス名、スタック名の接頭辞、リポジトリ、リポジトリの ID (`gh api repos/{owner}/{repo} --jq .id`) |
 | `.github/workflows/deploy.yml` の `env.STACK_PREFIX` | `infra/lib/service.ts` の `stackPrefix` と同じ値 |
 | `infra/package.json` と `infra/package-lock.json` の `name` | `@nagiyu/infra-<サービス名>` |
+| `capture/package.json` と `capture/package-lock.json` の `name` | `@nagiyu/<サービス名>-capture` |
+
+### 画面の撮影を埋める
+
+`capture/` (画面の撮影の仕組み) は、サービスに依らない部分だけを持つ。撮影の定義は `capture/src/service.ts` にあり、`run.ts` はそれだけを読む。テンプレートの定義は撮る画面を持たないので、そのままでは撮影は止まる。アプリを置いたら、次を埋める。
+
+- `capture/src/service.ts` の値を、サービスのものに書き換える。サービス名、撮る端末、撮影用にサービスを起動する方法 (作業ディレクトリ・ビルド・起動のコマンド・ポート・起動を待つパス・環境変数ファイル・先に要るビルド成果物)、画面の日時として固定する時刻、既定のロール
+- 画面ごとのシナリオを書き、`scenarios` に並べる。シナリオと、撮影に使うデータが多くなったら、`capture/src/` にファイルを分けてよい
+- サービスに、データを初期化する `POST /api/test/reset` を用意するか、`resetData` で初期化の仕方を差し替える
+- `@playwright/test` の版を、アプリの E2E と同じにする
+- 「画面の撮影」の節を、サービスの撮り方 (ルートで先に要るビルドなど) に合わせる
 
 ### アプリを置く
 
@@ -70,6 +81,7 @@
 | 場所 | 中身 |
 |---|---|
 | `infra/` | AWS CDK のアプリ。ルートとは別の npm プロジェクト。GitHub Actions 用のロールのスタックを持つ |
+| `capture/` | 画面の仕様 (`docs/specs/screen/`) に載せるスクリーンショットを撮る仕組み。ルートとは別の npm プロジェクト |
 | `docs/` | 要件と仕様。置き方は、nagiyu-platform の `docs/services/<service>/` と同じ |
 
 ## 開発
@@ -85,7 +97,31 @@ npm run build
 npm run synth -- --context env=dev --quiet
 ```
 
+`capture/` も同じく、`capture/` の中で `npm ci` してから、各 script を使う (lint・format:check・test:coverage と、型の確かめの `npx tsc -p .`)。
+
 PR では `.github/workflows/check.yml` が検査を流す。
+
+## 画面の撮影
+
+`docs/images/screen/` の画像は、手で撮らず、`capture/` で撮る。web をビルドして起動し、データを初期化して状態を作って、スマホと PC の幅で撮る。web を動かすため、ルートと `capture/` の両方で `npm ci` が要る。
+
+```sh
+npm ci
+cd capture
+npm ci
+npm run capture                     # 全部の画面を撮り直す
+npm run capture -- --screen <画面>  # 画面を絞る (繰り返して複数指定できる)
+```
+
+| 環境変数 | 使いどころ |
+|---|---|
+| `CAPTURE_OUT_DIR` | 出力先を変える。撮り直して差分が出ないかを、今の画像と比べるとき |
+| `CAPTURE_BASE_URL` | web を起動せず、その URL を撮る。シナリオを試すとき |
+| `CAPTURE_CHROMIUM_PATH` | Playwright の版に合うブラウザが無い環境で、ほかの Chromium を使う |
+
+- 画面と状態は `capture/src/service.ts` にある。状態を足したら、画面の仕様の「画面の見た目」にも同じ名前で足す
+- ファイル名は `<画面>-<状態>-<端末>.png` で、画面の名前は `docs/specs/screen/` の文書の名前にそろえる
+- 同じ環境なら同じ画像になるよう、見た目を固定している。ブラウザの版やフォントが違うと、文字の幅が変わって、折り返しの位置がずれることがある。差分が出たら、画面を変えたせいか、環境のせいかを分けてから載せる
 
 ## ブランチとリリース
 
