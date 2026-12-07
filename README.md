@@ -43,6 +43,17 @@
 - `@playwright/test` の版を、アプリの E2E と同じにする
 - 「画面の撮影」の節を、サービスの撮り方 (ルートで先に要るビルドなど) に合わせる
 
+### 探索的テストを埋める
+
+探索的テストの Issue は、`.github/workflows/weekly-exploratory-test.yml` が週に 1 本立て、ラベル `claude` で Issue の窓口を呼ぶ。進め方の指針は nagiyu-platform の `exploratory-test` スキルにあり、このリポジトリが持つのは、サービスに固有の部分 (`.claude/skills/exploratory-test/`) だけ。テンプレートのスキルは雛形なので、アプリを置いたら、次を埋める。
+
+- 探索担当に渡すパス (`<web ディレクトリ>`・`<docs ディレクトリ>`・`<CI ワークフロー>`) を、アプリの置き方に合わせる
+- 起動の手順に、事前のビルドと、`.env.test` に足す環境変数を書く
+- AWS が要る画面を探索するなら、偽のサーバーを `scripts/` に置き、起動の手順と「同梱物」に書く。画面の撮影も同じものを使うなら、ここ 1 か所に持つ
+- 勘所は、探索を回して分かったものを足していく。最初は空でよい
+
+ワークフローは、テンプレートのリポジトリでは止めていて、テンプレートから作ったリポジトリで動く。アプリを置く前は探索するものが無いので、最初の Issue が立つ前に埋めるか、立った Issue を閉じる。
+
 ### アプリを置く
 
 アプリの置き方 (ルートに 1 つ置くか、npm workspaces で core・web・batch などを並べるか) と、アプリのスタックは、テンプレートに無い。形は、先に外へ出した同じ形のサービス (アプリ 1 つなら nagiyu-tools、core・web・batch なら nagiyu-niconico-mylist-assistant) にそろえ、次を足す。
@@ -81,6 +92,7 @@
 | 場所 | 中身 |
 |---|---|
 | `infra/` | AWS CDK のアプリ。ルートとは別の npm プロジェクト。GitHub Actions 用のロールのスタックを持つ |
+| `.claude/skills/exploratory-test/` | 探索的テストの、サービスに固有の部分 (起動の手順と勘所、偽のサーバー)。進め方の指針は nagiyu-platform の `exploratory-test` スキルにある |
 | `capture/` | 画面の仕様 (`docs/specs/screen/`) に載せるスクリーンショットを撮る仕組み。ルートとは別の npm プロジェクト |
 | `docs/` | 要件と仕様。置き方は、nagiyu-platform の `docs/services/<service>/` と同じ |
 
