@@ -73,7 +73,7 @@
 
 - この README の、サービス名と説明を書き換える
 - `CLAUDE.md` の「このリポジトリ固有のこと」の、テンプレートについての行を書き換える
-- `docs/requirements/purpose.md` を書く。ほかの文書の雛形は、nagiyu-platform の `docs/services/_template/` にある
+- `docs/` の雛形を書き換える。`requirements/purpose.md`・`requirements/domain-model.md`・`specs/deploy.md` は、サービスに 1 本だけ置く文書なので、その場所のまま書く。ほかの種別は、同じディレクトリの `example.md` を `<name>.md` に写して書く。`example.md` は、要らない種別のものも含めて消す
 - `CODEOWNERS` を見直す
 
 ## 構成
@@ -82,7 +82,7 @@
 |---|---|
 | `infra/` | AWS CDK のアプリ。ルートとは別の npm プロジェクト。GitHub Actions 用のロールのスタックを持つ |
 | `capture/` | 画面の仕様 (`docs/specs/screen/`) に載せるスクリーンショットを撮る仕組み。ルートとは別の npm プロジェクト |
-| `docs/` | 要件と仕様。置き方は、nagiyu-platform の `docs/services/<service>/` と同じ |
+| `docs/` | 要件と仕様。置き方は、nagiyu-platform の `docs/services/<service>/` と同じ。種別ごとの雛形は、nagiyu-service-template の `docs/` にある |
 
 ## 開発
 
