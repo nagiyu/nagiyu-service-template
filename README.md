@@ -65,7 +65,7 @@
 - `infra/` に、アプリのスタック (ECR・Lambda・CloudFront など)。`infra/bin/app.ts` に並べる
 - `infra/lib/github-actions-stack.ts` のロールに、デプロイが使う権限 (イメージの push など)
 - `check.yml` に、アプリの検査 (lint・整形・テスト・ビルド・Docker のビルド・E2E)。`integration/**` 向けと `develop` 向けで流すものを、nagiyu-platform の [サービスの PR 検証](https://github.com/nagiyu/nagiyu-platform/blob/develop/docs/platform/specs/ci/service-verify.md) の「Fast と Full の出し分け」のとおりに、`github.base_ref` を見て出し分ける
-- `deploy.yml` に、ロールのデプロイの後の段取り (イメージのビルドと push、アプリのスタックのデプロイ、デプロイ後の確認)
+- `deploy.yml` に、ロールのデプロイの後の段取り (イメージのビルドと push、アプリのスタックのデプロイ、デプロイ後の確認)。足したジョブにも、`infrastructure-roles` と同じく、`diff` の出力 `proceed` を見る条件を付ける。dev に載ったものを書く `record-current` の `needs` は、デプロイの最後のジョブに付け替える
 - 版をどの `package.json` で持つかを決め、「ブランチとリリース」に書く
 
 ### AWS と Environment
@@ -159,6 +159,7 @@ npm run dev
 <!-- 版を持つ package.json を書く -->
 - 版は、`package.json` の `version` で持つ。`release/vX.Y.Z` の `X.Y.Z` はこの版にそろえる
 - develop と `integration/**` に入ると dev へ、master に入ると prod へ、`.github/workflows/deploy.yml` がデプロイする
+- dev へのデプロイは、nagiyu-workflows の [dev のロック](https://github.com/nagiyu/nagiyu-workflows/blob/develop/docs/dev-lock.md) で、ほかのブランチのデプロイと排他する。ロックの決まりは、nagiyu-platform の [ブランチの規約](https://github.com/nagiyu/nagiyu-platform/blob/develop/docs/platform/rules/branching.md) の「dev 環境」にある。ほかのブランチのロックで止まったときと、ロックを持ち越すときは、`deploy` を手で起動し、PR 番号と `hold` か `hold-only` を渡す
 - テンプレートの nagiyu-service-template 自体は、版を持たず、`develop` だけを持つ。上の 2 つと「作ったら、`develop` から `master` を切る」は、テンプレートから作ったリポジトリでのこと
 
 ## ライセンス
