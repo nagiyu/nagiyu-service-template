@@ -2,7 +2,7 @@
 # 仕様は、挙動を決めるファイルを sources に並べる。雛形は出典を持たないので空にしている。本文を書くときは、次の形に書き換える
 #   sources:                  # リポジトリのルートからのパスで、ファイルだけ書く (glob は不可。`[id]` のような動的ルートの括弧は、ファイル名としてそのまま書く)
 #     - src/app/page.tsx
-#   sources_hash: <sha256>    # 手で計算しない。PR で docs-sources の検査が落ち、コメントに出る今のハッシュを書く
+#   sources_hash: <sha256>    # 本文を見直してから、push の前に手元で計算して書く (nagiyu-workflows の README の「sources_hash の更新」)。PR のコメントの値は、検査が落ちたときの確かめに使う
 # unimplemented: true         # 実装の前に書く仕様のときだけ書く。実装とともに sources を埋めて消す
 sources: []
 ---
